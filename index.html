@@ -4,148 +4,220 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Second Look: scam text checker</title>
-<meta name="claude:search" content="A free browser tool that checks a suspicious text message or email for signs of common Australian scams. Paste the message and it highlights risky words and links, explains each one, gives a verdict and lists what to do next. Warm paper background, phone-style message bubble with coloured highlights, large accessible type. Also known as a scam detector or phishing checker.">
-<meta name="description" content="Paste a text or email you're unsure about. Second Look marks the parts that match common Australian scams and tells you what to do next. Runs in your browser; nothing you paste is sent anywhere.">
+<meta name="claude:search" content="A free browser tool that checks a suspicious text message or email for signs of common Australian scams. Paste the message with one big button and it highlights risky words and links, explains each one in plain language, can read the result aloud, and lists what to do next. Large adjustable text, warm paper background, phone-style message bubble. Also known as a scam detector or phishing checker.">
+<meta name="description" content="Got a text you're not sure about? Paste it here. Second Look marks the parts that match common Australian scams and tells you what to do. Nothing you paste leaves your device.">
+<meta name="theme-color" content="#1c1a15">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<script>try{const z=localStorage.getItem("sl-size");if(z)document.documentElement.dataset.size=z}catch(e){}</script>
 <style>
 :root{
-  --bg:#efe9dc;--card:#fbf8f1;--ink:#1c1a15;--soft:#5d574a;--rule:#d6ccb6;
-  --red:#b3261e;--redbg:#f6d9d3;--amber:#8a5a00;--amberbg:#f5e3b5;--green:#2d6a3e;--greenbg:#d8ead9;
-  --blue:#1f4e8c;--bubble:#e4ddcd;
+  --bg:#efe9dc;--card:#fbf8f1;--ink:#1c1a15;--soft:#433e33;--rule:#c9bda2;
+  --red:#a61f17;--redbg:#f8d7d0;--amber:#7a4f00;--amberbg:#f6e2ad;--green:#21562f;--greenbg:#d5e9d6;
+  --blue:#173f78;--bubble:#e2dac8;
   --sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
   --mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,Consolas,monospace;
 }
+html{font-size:125%}
+html[data-size="2"]{font-size:145%}
+html[data-size="3"]{font-size:170%}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans)}
-a{color:var(--blue);text-underline-offset:2px}
+body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans);overflow-x:clip}
+a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
-header{padding:40px 0 8px}
-.tag{font:600 16px/1.3 var(--sans);color:var(--soft);margin:0 0 12px}
-h1{font:800 clamp(40px,7vw,76px)/.95 var(--sans);letter-spacing:-.035em;margin:0 0 16px}
-.lede{font-size:19px;max-width:62ch;margin:0;color:var(--soft)}
-.lede strong{color:var(--ink)}
 
-.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin:32px 0 48px}
-@media(max-width:880px){.tool{grid-template-columns:1fr}}
-.panel{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px}
-.panel h2{font:800 22px/1.15 var(--sans);margin:0 0 14px;letter-spacing:-.01em}
-label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
-input[type=text],textarea{width:100%;font:16px/1.5 var(--mono);color:var(--ink);background:#fff;border:1.5px solid var(--rule);border-radius:10px;padding:12px 14px}
-textarea{min-height:190px;resize:vertical}
-input:focus,textarea:focus,button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.row{margin-bottom:14px}
-.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer}
-.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
-.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
-.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button{font:600 16px var(--sans);border-radius:999px;padding:11px 20px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--card)}
-button.ghost{background:transparent;color:var(--ink)}
-.examples{margin-top:18px;border-top:1px dashed var(--rule);padding-top:14px}
-.examples p{font-size:14px;color:var(--soft);margin:0 0 8px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chips button{font:600 14px var(--sans);padding:7px 13px;background:var(--bubble);color:var(--ink);border-color:transparent}
-.chips button:hover{border-color:var(--ink)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 0}
+.name{font:800 1rem var(--sans);display:flex;align-items:center;gap:10px}
+.name img{width:40px;height:40px;border-radius:9px}
+.sizes{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--soft)}
+.sizes button{min-width:48px;min-height:48px;padding:0 10px;border-radius:10px;background:var(--card);color:var(--ink);border:2px solid var(--rule);font-weight:800}
+.sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.sizes .s1{font-size:.8rem}.sizes .s2{font-size:1rem}.sizes .s3{font-size:1.2rem}
 
-.verdict{border-radius:12px;padding:16px 18px;margin-bottom:16px;border:2px solid}
+header{padding:22px 0 4px}
+h1{font:800 clamp(2rem,6vw,3.4rem)/1.02 var(--sans);letter-spacing:-.03em;margin:0 0 12px}
+.lede{font-size:1.05rem;max-width:60ch;margin:0}
+.lede strong{font-weight:800}
+
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:24px 0 40px;align-items:start}
+@media(max-width:900px){.tool{grid-template-columns:1fr}}
+.panel{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
+.panel h2{font:800 1.25rem/1.2 var(--sans);margin:0 0 14px}
+
+.steps{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.steps li{display:flex;gap:12px;align-items:center;font-size:1rem}
+.steps b{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:.9rem}
+
+label{display:block;font-weight:600;margin:0 0 6px}
+input[type=text],textarea{width:100%;font:1rem/1.5 var(--mono);color:var(--ink);background:#fff;border:2px solid #9d927a;border-radius:12px;padding:14px}
+textarea{min-height:9.5rem;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.row{margin-bottom:16px}
+button{font:800 1rem var(--sans);border-radius:14px;min-height:60px;padding:0 24px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--card)}
+button.ghost{background:var(--card);color:var(--ink)}
+.big-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.big-btns button{width:100%;font-size:1.1rem}
+#paste{background:var(--card);color:var(--ink)}
+.note{font-size:.85rem;color:var(--soft);margin:-4px 0 12px;min-height:1.2em}
+details{border-top:2px dashed var(--rule);padding-top:12px;margin-top:12px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
+summary::marker{content:""}
+summary::before{content:"+";display:inline-grid;place-items:center;width:1.6rem;height:1.6rem;border-radius:50%;border:2px solid var(--ink);font-weight:800;line-height:1}
+details[open] summary::before{content:"−"}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;cursor:pointer}
+.check input{width:28px;height:28px;margin:2px 0 0;accent-color:var(--ink);flex:none}
+.hint{font-size:.85rem;color:var(--soft);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{font:600 .9rem var(--sans);min-height:48px;padding:0 16px;background:var(--bubble);color:var(--ink);border-color:transparent}
+
+.verdict{border-radius:14px;padding:18px 20px;margin-bottom:16px;border:3px solid}
 .verdict.high{background:var(--redbg);border-color:var(--red)}
 .verdict.mid{background:var(--amberbg);border-color:var(--amber)}
 .verdict.low{background:var(--greenbg);border-color:var(--green)}
-.verdict .big{font:800 26px/1.1 var(--sans);margin:0 0 6px;letter-spacing:-.01em}
+.verdict .big{font:800 1.6rem/1.1 var(--sans);margin:0 0 8px}
 .verdict.high .big{color:var(--red)}.verdict.mid .big{color:var(--amber)}.verdict.low .big{color:var(--green)}
-.verdict p{margin:0;font-size:16px}
-.meter{display:flex;gap:4px;margin:10px 0 0}
-.meter span{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.1)}
-.meter span.on{background:currentColor}
-.verdict.high .meter{color:var(--red)}.verdict.mid .meter{color:var(--amber)}.verdict.low .meter{color:var(--green)}
+.verdict p{margin:0}
+.verdict .icon{font-size:1.6rem;margin-right:6px}
+.speak{margin-top:14px;min-height:52px;font-size:.95rem;background:var(--card);color:var(--ink)}
 
-.bubble{background:var(--bubble);border-radius:18px 18px 18px 4px;padding:14px 16px;font:16px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px}
-.from{font:600 13px var(--mono);color:var(--soft);margin:0 0 6px}
-mark{border-radius:3px;padding:0 2px;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+.bubble{background:var(--bubble);border-radius:20px 20px 20px 4px;padding:16px 18px;font:1rem/1.65 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px}
+.from{font:600 .8rem var(--mono);color:var(--soft);margin:0 0 6px}
+mark{border-radius:4px;padding:0 3px;color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 mark.l3{background:var(--redbg);text-decoration-color:var(--red)}
 mark.l2{background:var(--amberbg);text-decoration-color:var(--amber)}
-mark.l1{background:#e6e0d0;text-decoration-color:var(--soft)}
-mark sup{font:600 11px var(--sans);margin-left:2px;color:var(--soft)}
+mark.l1{background:#e0d8c4;text-decoration-color:var(--soft)}
+mark sup{font:800 .65rem var(--sans);margin-left:2px}
 
-ol.signals{list-style:none;padding:0;margin:16px 0 0;counter-reset:s}
-ol.signals li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
-ol.signals .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);color:#fff}
+ol.signals{list-style:none;padding:0;margin:14px 0 0}
+ol.signals li{display:grid;grid-template-columns:2.2rem 1fr;gap:12px;padding:14px 0;border-top:2px solid var(--rule)}
+ol.signals .n{width:1.9rem;height:1.9rem;border-radius:50%;display:grid;place-items:center;font:800 .8rem var(--sans);color:#fff}
 ol.signals .l3 .n{background:var(--red)}ol.signals .l2 .n{background:var(--amber)}ol.signals .l1 .n{background:var(--soft)}
-ol.signals h3{font:600 17px/1.3 var(--sans);margin:2px 0 3px}
-ol.signals p{margin:0;font-size:15px;color:var(--soft)}
-.empty{color:var(--soft);font-size:16px}
-.empty strong{color:var(--ink)}
+ol.signals h3{font:800 1rem/1.3 var(--sans);margin:2px 0 4px}
+ol.signals p{margin:0;font-size:.92rem}
+.empty{font-size:1rem}
 
-.next{margin-top:18px;background:var(--ink);color:var(--card);border-radius:12px;padding:16px 18px}
-.next h3{font:800 18px var(--sans);margin:0 0 8px}
-.next ol{margin:0;padding-left:20px;font-size:15px}
-.next li{margin:4px 0}
+.next{margin-top:18px;background:var(--ink);color:var(--card);border-radius:14px;padding:18px 20px}
+.next h3{font:800 1.15rem var(--sans);margin:0 0 8px}
+.next ol{margin:0;padding-left:1.4rem}
+.next li{margin:8px 0}
 .next a{color:#ffd88a}
 
-section.facts{border-top:2px solid var(--ink);padding:32px 0 8px}
-.facts h2,.how h2{font:800 clamp(26px,3.4vw,36px)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
-.facts .sub{color:var(--soft);margin:0 0 22px;max-width:70ch}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--card)}
-@media(max-width:880px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.stat{padding:18px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
-.stat .num{font:600 clamp(28px,3.4vw,40px)/1 var(--mono);letter-spacing:-.02em;margin:0 0 8px}
-.stat p{margin:0;font-size:15px;color:var(--soft)}
-.src{font-size:14px;color:var(--soft);margin:12px 0 0}
+.phone{background:var(--ink);color:var(--card);border-radius:16px;padding:clamp(18px,3vw,30px);display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-bottom:40px}
+@media(max-width:900px){.phone{grid-template-columns:1fr}}
+.phone h2{font:800 clamp(1.4rem,3vw,1.9rem)/1.1 var(--sans);margin:0 0 10px}
+.phone p{margin:0 0 10px}
+.phone ol{margin:0;padding-left:1.3rem}
+.phone li{margin:6px 0}
+.phone a{color:#ffd88a}
+.phone button{background:var(--card);color:var(--ink);border-color:var(--card);margin:6px 8px 6px 0}
+.phone .card{background:rgba(255,255,255,.08);border-radius:12px;padding:16px}
+.phone h3{font:800 1.05rem var(--sans);margin:0 0 6px}
 
-section.how{padding:36px 0 20px}
-.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:16px}
-@media(max-width:880px){.cols{grid-template-columns:1fr}}
-.cols h3{font:600 18px var(--sans);margin:0 0 6px}
-.cols p{margin:0;font-size:16px;color:var(--soft)}
-footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:14px;color:var(--soft)}
-footer p{margin:0 0 6px;max-width:80ch}
-.sr{position:absolute;left:-9999px}
+section.facts{border-top:3px solid var(--ink);padding:28px 0 8px}
+.facts h2,.how h2{font:800 clamp(1.4rem,3vw,1.9rem)/1.1 var(--sans);margin:0 0 8px}
+.facts .sub{margin:0 0 20px;max-width:65ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:2px solid var(--rule);border-radius:16px;overflow:hidden;background:var(--card)}
+@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:18px;border-right:2px solid var(--rule);border-bottom:2px solid var(--rule)}
+.stat .num{font:600 clamp(1.4rem,3vw,2rem)/1 var(--mono);margin:0 0 8px}
+.stat p{margin:0;font-size:.85rem}
+.src{font-size:.8rem;color:var(--soft);margin:12px 0 0}
+section.how{padding:32px 0 20px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:14px}
+@media(max-width:900px){.cols{grid-template-columns:1fr}}
+.cols h3{font:800 1rem var(--sans);margin:0 0 6px}
+.cols p{margin:0;font-size:.9rem}
+footer{border-top:2px solid var(--rule);padding:22px 0 40px;font-size:.8rem;color:var(--soft)}
+footer p{margin:0 0 8px;max-width:80ch}
+@media(max-width:520px){.big-btns{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<div class="top">
+  <div class="name"><img src="icon-192.png" alt="">Second Look</div>
+  <div class="sizes" role="group" aria-label="Text size">
+    <span>Text size</span>
+    <button type="button" class="s1" data-z="1" aria-label="Normal text">A</button>
+    <button type="button" class="s2" data-z="2" aria-label="Larger text">A</button>
+    <button type="button" class="s3" data-z="3" aria-label="Largest text">A</button>
+  </div>
+</div>
+
 <header>
-  <p class="tag">Second Look, a scam text checker</p>
-  <h1>Got a weird text?<br>Check it before you tap.</h1>
-  <p class="lede">Paste a text or email you're unsure about. Second Look marks the parts that match common Australian scams and tells you what to do next. <strong>It runs in your browser. Nothing you paste leaves your device.</strong></p>
+  <h1>Got a text you're not sure about?</h1>
+  <p class="lede">Check it here before you tap a link, reply or pay anything. <strong>It's free, and nothing you paste leaves your phone or computer.</strong></p>
 </header>
 
 <main>
 <div class="tool">
   <form class="panel" id="form" autocomplete="off">
-    <h2>The message</h2>
-    <div class="row">
-      <label for="sender">Who it says it's from <span style="font-weight:400;color:var(--soft)">(optional)</span></label>
-      <input type="text" id="sender" placeholder="e.g. Linkt, AusPost, +61 412 345 678">
-    </div>
-    <div class="row">
-      <label for="msg">Message text</label>
-      <textarea id="msg" placeholder="Paste the whole message here, links and all."></textarea>
-    </div>
-    <div class="row">
-      <label class="check"><input type="checkbox" id="unverified"> My phone labelled the sender <strong>&nbsp;“Unverified”</strong></label>
-      <p class="hint">Since the SMS Sender ID Register started in 2026, texts that use a business name the sender hasn't registered get this label.</p>
-    </div>
-    <div class="btns">
+    <h2>Check a message</h2>
+    <ol class="steps">
+      <li><b>1</b>Copy the message from your phone or email.</li>
+      <li><b>2</b>Press <strong>&nbsp;Paste&nbsp;</strong> below, or type it in.</li>
+      <li><b>3</b>Press <strong>&nbsp;Check it</strong>.</li>
+    </ol>
+    <div class="big-btns">
+      <button type="button" id="paste">Paste</button>
       <button type="submit">Check it</button>
-      <button type="button" class="ghost" id="clear">Clear</button>
     </div>
-    <div class="examples">
-      <p>No message handy? Try one of these made-up examples:</p>
+    <p class="note" id="pastenote" aria-live="polite"></p>
+    <div class="row">
+      <label for="msg">The message</label>
+      <textarea id="msg" placeholder="The message will appear here."></textarea>
+    </div>
+    <button type="button" class="ghost" id="clear">Start again</button>
+
+    <details id="more">
+      <summary>Add who sent it (optional)</summary>
+      <div class="row" style="margin-top:10px">
+        <label for="sender">Who it says it's from</label>
+        <input type="text" id="sender" placeholder="e.g. Linkt, or 0412 345 678">
+      </div>
+      <label class="check"><input type="checkbox" id="unverified"> My phone showed the word <strong>&nbsp;“Unverified”&nbsp;</strong> next to the sender</label>
+      <p class="hint">Since 2026, Australian phone companies add this label when a business name hasn't been registered.</p>
+    </details>
+    <details>
+      <summary>Try an example</summary>
+      <p class="hint" style="margin-top:4px">These are made up, to show how it works.</p>
       <div class="chips" id="chips"></div>
-    </div>
+    </details>
   </form>
 
   <section class="panel" id="out" aria-live="polite">
-    <h2>What we found</h2>
-    <p class="empty">Paste a message and press <strong>Check it</strong>. Words that match scam patterns will be marked, with a short reason for each one.</p>
+    <h2>Result</h2>
+    <p class="empty">Your result will show here. Anything that looks like a scam will be marked, with a plain reason for each one.</p>
   </section>
 </div>
 
+<section class="phone" aria-labelledby="phone-h">
+  <div>
+    <h2 id="phone-h">Keep it on your phone</h2>
+    <p>Add Second Look to your home screen so it's there next time a strange text arrives.</p>
+    <p><strong>Android:</strong> once it's added, press and hold a text message, tap <strong>Share</strong>, then tap <strong>Second Look</strong>. It checks the message straight away, with no copying needed.</p>
+    <button type="button" id="install" hidden>Add to home screen</button>
+    <button type="button" id="share">Send Second Look to family</button>
+    <p class="note" id="sharenote" style="color:#e9e2d2" aria-live="polite"></p>
+  </div>
+  <div class="card">
+    <h3>How to add it</h3>
+    <ol>
+      <li><strong>Android (Chrome):</strong> tap the three dots at the top right, then <strong>Add to home screen</strong> or <strong>Install app</strong>.</li>
+      <li><strong>iPhone (Safari):</strong> tap the Share button (a square with an arrow), then <strong>Add to Home Screen</strong>.</li>
+    </ol>
+    <p style="margin-top:10px">Helping someone else? <a href="print.html">Print the one-page card</a> with a QR code to stick on the fridge.</p>
+  </div>
+</section>
+
 <section class="facts" aria-labelledby="facts-h">
-  <h2 id="facts-h">Why build this</h2>
-  <p class="sub">Australians reported losing <strong>$2.18 billion</strong> to scams in 2025, up 7.8% on 2024. Phishing, the “click this link and log in” kind, was the most reported scam type to Scamwatch.</p>
+  <h2 id="facts-h">Why this exists</h2>
+  <p class="sub">Australians reported losing <strong>$2.18 billion</strong> to scams in 2025, up 7.8% on 2024. The most reported type was phishing: a message that gets you to tap a link and type in your details.</p>
   <div class="stats">
     <div class="stat"><p class="num">$2.18b</p><p>lost to scams in 2025, across 274,577 reports with a loss</p></div>
     <div class="stat"><p class="num">65,361</p><p>phishing reports to Scamwatch, the most of any scam type</p></div>
@@ -158,20 +230,21 @@ footer p{margin:0 0 6px;max-width:80ch}
 <section class="how" aria-labelledby="how-h">
   <h2 id="how-h">How it works</h2>
   <div class="cols">
-    <div><h3>Pattern rules, not a black box</h3><p>About 20 hand-written rules look for the tricks that show up again and again: fake toll and parcel fees, “Hi Mum” new-number texts, changed bank details on an invoice, crypto returns, remote-access apps and jobs paid through WhatsApp.</p></div>
-    <div><h3>Links get a closer look</h3><p>Each link is pulled apart. Link shorteners, cheap domain endings like .top or .xyz, raw IP addresses, and brand names on domains that don't belong to that brand all count against it.</p></div>
-    <div><h3>Built for the people who get hit</h3><p>Large text, high-contrast colours and the Atkinson Hyperlegible typefaces, designed by the Braille Institute for low-vision readers. No accounts, no tracking, no data sent.</p></div>
+    <div><h3>Plain rules you can read</h3><p>About 20 hand-written rules look for tricks that come up again and again: fake toll and parcel fees, “Hi Mum” new-number texts, changed bank details on an invoice, crypto returns, remote-access apps and jobs offered over WhatsApp.</p></div>
+    <div><h3>Links get a closer look</h3><p>Link shorteners, cheap web addresses ending in .top or .xyz, raw number addresses, and company names on websites that don't belong to that company all count against a message.</p></div>
+    <div><h3>Made to be easy to read</h3><p>Large, adjustable text, strong contrast, big buttons, a read-aloud option, and the Atkinson Hyperlegible typefaces, designed by the Braille Institute for people with low vision. No accounts and no tracking.</p></div>
   </div>
 </section>
 </main>
 
 <footer>
-  <p>Second Look can't prove a message is safe. Scammers change their wording all the time, so if anything feels off, contact the organisation using a number or app you find yourself.</p>
-  <p>Made by Benjamin Tan, Sydney, 2026. Not affiliated with the ACCC, Scamwatch or any company named here. <a href="https://github.com/benjibeeptan/scam-text-checker">Source on GitHub</a>.</p>
+  <p>Second Look can't promise a message is safe. Scammers change their wording all the time. If anything feels wrong, contact the company using a phone number or app you find yourself.</p>
+  <p>Made by Benjamin Tan, Sydney, 2026. Not connected with the ACCC, Scamwatch or any company named here. <a href="https://github.com/benjibeeptan/scam-text-checker">Source code on GitHub</a>.</p>
 </footer>
 </div>
 
 <script>
+{
 // ---------- Reference lists ----------
 const BRANDS = [
   {name:"myGov", words:/\bmy\s?gov\b/i, domains:["my.gov.au","servicesaustralia.gov.au"], noLinks:true},
@@ -357,16 +430,15 @@ function check(text, sender, unverified){
   return {signals, verdict, score, brandsFound};
 }
 
+
 // ---------- Rendering ----------
 const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 function highlight(text, signals){
   const marks = [];
   signals.forEach((s, i) => s.ranges.forEach(([a,b]) => marks.push({a, b, level:s.level, n:i+1})));
-  // Higher level wins overlaps, then earlier start.
   marks.sort((x,y) => y.level - x.level || x.a - y.a);
-  const taken = [];
-  const keep = [];
+  const taken = [], keep = [];
   for (const m of marks){
     if (taken.some(([a,b]) => m.a < b && m.b > a)) continue;
     taken.push([m.a, m.b]); keep.push(m);
@@ -382,21 +454,28 @@ function highlight(text, signals){
 }
 
 const VERDICTS = {
-  high:{big:"This looks like a scam", text:"Several things in this message match known scams. Don't tap the link, reply or call any number in it.", bars:3},
-  mid:{big:"Be careful with this one", text:"Some parts match common scam tricks. Check with the organisation directly before you do anything it asks.", bars:2},
-  low:{big:"Nothing obvious found", text:"That doesn't make it safe. If it asks for money or personal details, check with the sender another way first.", bars:1},
+  high:{icon:"✋", big:"This looks like a scam", text:"Several things in this message match known scams. Don't tap the link, reply, or call any number in it."},
+  mid:{icon:"⚠", big:"Be careful with this one", text:"Some parts match common scam tricks. Check with the company yourself before doing anything it asks."},
+  low:{icon:"✓", big:"Nothing obvious found", text:"That doesn't mean it's safe. If it asks for money or personal details, check with the sender another way first."},
 };
+const NEXT = [
+  "Don't tap links or call numbers in the message. Use the company's own app, or a phone number from its website, your bill or the back of your card.",
+  "Telstra customers can forward scam texts to 7226. Then delete the message.",
+  "Report it at scamwatch.gov.au. Reports help get scam websites taken down.",
+  "Already paid or shared details? Call your bank straight away, then contact IDCARE for free help.",
+];
 
+let lastSpeech = "";
 function render(res, text, sender){
   const v = VERDICTS[res.verdict];
   const out = document.getElementById("out");
   const list = res.signals.map((s,i) => `<li class="l${s.level}"><span class="n">${i+1}</span><div><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p></div></li>`).join("");
   out.innerHTML = `
-    <h2>What we found</h2>
-    <div class="verdict ${res.verdict}">
-      <p class="big">${v.big}</p>
+    <h2>Result</h2>
+    <div class="verdict ${res.verdict}" tabindex="-1" id="verdict">
+      <p class="big"><span class="icon" aria-hidden="true">${v.icon}</span>${v.big}</p>
       <p>${v.text}</p>
-      <div class="meter" aria-hidden="true">${[1,2,3].map(n => `<span class="${n <= v.bars ? "on" : ""}"></span>`).join("")}</div>
+      ${"speechSynthesis" in window ? `<button type="button" class="speak" id="speak">🔊 Read this to me</button>` : ""}
     </div>
     ${sender ? `<p class="from">From: ${esc(sender)}</p>` : ""}
     <div class="bubble">${highlight(text, res.signals)}</div>
@@ -404,13 +483,30 @@ function render(res, text, sender){
     <div class="next">
       <h3>What to do now</h3>
       <ol>
-        <li>Don't tap links or call numbers in the message. Use the organisation's own app, or a number from their official website or your card.</li>
+        <li>${NEXT[0]}</li>
         <li>Telstra customers can forward scam texts to <strong>7226</strong>. Then delete the message.</li>
-        <li>Report it at <a href="https://www.scamwatch.gov.au/report-a-scam" rel="noopener">scamwatch.gov.au</a>. Reports help the National Anti-Scam Centre take sites down.</li>
+        <li>Report it at <a href="https://www.scamwatch.gov.au/report-a-scam" rel="noopener">scamwatch.gov.au</a>. Reports help get scam websites taken down.</li>
         <li>Already paid or shared details? Call your bank straight away, then contact <a href="https://www.idcare.org" rel="noopener">IDCARE</a> for free help.</li>
       </ol>
     </div>`;
-  out.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+  lastSpeech = [v.big + ".", v.text, ...res.signals.slice(0,4).map(s => s.title + ". " + s.why), "What to do now.", ...NEXT].join(" ");
+  const sp = document.getElementById("speak");
+  if (sp) sp.onclick = () => speak(sp);
+  const vd = document.getElementById("verdict");
+  vd.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+  vd.focus({preventScroll:true});
+}
+
+function speak(btn){
+  const synth = window.speechSynthesis;
+  if (synth.speaking){ synth.cancel(); btn.textContent = "🔊 Read this to me"; return; }
+  const u = new SpeechSynthesisUtterance(lastSpeech.replace(/“|”/g, ""));
+  const voice = synth.getVoices().find(v => v.lang === "en-AU") || synth.getVoices().find(v => v.lang.startsWith("en"));
+  if (voice) u.voice = voice;
+  u.lang = "en-AU"; u.rate = 0.9;
+  u.onend = u.onerror = () => { btn.textContent = "🔊 Read this to me"; };
+  btn.textContent = "■ Stop reading";
+  synth.speak(u);
 }
 
 // ---------- Examples (all made up) ----------
@@ -431,22 +527,76 @@ const EXAMPLES = [
    text:"Your NetBank code is 482913. Never share this code with anyone, including CommBank staff."},
 ];
 
+
 const $ = id => document.getElementById(id);
-const chips = $("chips");
 EXAMPLES.forEach(ex => {
   const b = document.createElement("button");
   b.type = "button"; b.textContent = ex.label;
-  b.onclick = () => { $("msg").value = ex.text; $("sender").value = ex.sender; $("unverified").checked = ex.unverified; run(); };
-  chips.appendChild(b);
+  b.onclick = () => { $("msg").value = ex.text; $("sender").value = ex.sender; $("unverified").checked = ex.unverified; if (ex.sender || ex.unverified) $("more").open = true; run(); };
+  $("chips").appendChild(b);
 });
 function run(){
   const text = $("msg").value.trim();
-  if (!text){ $("msg").focus(); return; }
+  if (!text){ $("pastenote").textContent = "There's no message yet. Press Paste, or type the message into the box."; $("msg").focus(); return; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
   const sender = $("sender").value.trim();
   render(check(text, sender, $("unverified").checked), text, sender);
 }
 $("form").addEventListener("submit", e => { e.preventDefault(); run(); });
-$("clear").onclick = () => { $("msg").value = ""; $("sender").value = ""; $("unverified").checked = false; $("out").innerHTML = '<h2>What we found</h2><p class="empty">Paste a message and press <strong>Check it</strong>. Words that match scam patterns will be marked, with a short reason for each one.</p>'; $("msg").focus(); };
+$("clear").onclick = () => {
+  $("msg").value = ""; $("sender").value = ""; $("unverified").checked = false; $("pastenote").textContent = "";
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  $("out").innerHTML = '<h2>Result</h2><p class="empty">Your result will show here. Anything that looks like a scam will be marked, with a plain reason for each one.</p>';
+  $("msg").focus();
+};
+$("paste").onclick = async () => {
+  try {
+    const t = await navigator.clipboard.readText();
+    if (!t.trim()){ $("pastenote").textContent = "Nothing has been copied yet. Copy the message first, then press Paste."; return; }
+    $("msg").value = t; $("pastenote").textContent = "Pasted. Now press Check it."; run();
+  } catch (e) {
+    $("pastenote").textContent = "Your browser didn't allow that. Press and hold inside the box below, then choose Paste.";
+    $("msg").focus();
+  }
+};
+
+// Text size
+function setSize(z){
+  document.documentElement.dataset.size = z;
+  document.querySelectorAll(".sizes button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.z === z)));
+  try { localStorage.setItem("sl-size", z); } catch(e){}
+}
+document.querySelectorAll(".sizes button").forEach(b => b.onclick = () => setSize(b.dataset.z));
+setSize(document.documentElement.dataset.size || "1");
+
+// Shared from another app (Android share sheet) or a link with ?text=
+const qs = new URLSearchParams(location.search);
+const shared = ["title","text","url"].map(k => qs.get(k)).filter(Boolean).join("\n").trim();
+if (shared){
+  $("msg").value = shared; run();
+  history.replaceState(null, "", location.pathname);
+}
+
+// Install and share
+let deferred = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferred = e; $("install").hidden = false; });
+$("install").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("install").hidden = true; };
+const SITE = "https://benjibeeptan.github.io/scam-text-checker/";
+$("share").onclick = async () => {
+  const data = {title:"Second Look", text:"Got a text you're not sure about? Check it here before you tap anything:", url:SITE};
+  try {
+    if (navigator.share){ await navigator.share(data); return; }
+    await navigator.clipboard.writeText(data.text + " " + SITE);
+    $("sharenote").textContent = "Link copied. Paste it into a message to your family.";
+  } catch (e) {
+    if (e && e.name === "AbortError") return;
+    $("sharenote").textContent = "Send them this link: " + SITE;
+  }
+};
+if ("serviceWorker" in navigator && location.protocol === "https:" && location.hostname.endsWith("github.io")){
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+}
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>

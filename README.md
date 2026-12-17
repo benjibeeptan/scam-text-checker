@@ -12,3 +12,9 @@ Live: https://benjibeeptan.github.io/scam-text-checker/
 Why: Australians reported $2.18 billion in scam losses in 2025 (ACCC / National Anti-Scam Centre, Targeting Scams 2025).
 
 It can't prove a message is safe. Not affiliated with the ACCC, Scamwatch or any company named in the examples, which are all made up.
+
+## Getting it to the people who need it
+
+- **Android share:** add it to the home screen, then long-press any text, tap Share, and pick Second Look. It checks the message straight away (Web Share Target, see `manifest.webmanifest`).
+- **Printable card:** [print.html](https://benjibeeptan.github.io/scam-text-checker/print.html) is a one-page A4 "5 signs" card with a QR code, for fridges and library noticeboards.
+- **Easier to read:** three text sizes, big buttons, one-tap Paste, and a "Read this to me" button.
