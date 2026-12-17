@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Look: scam text checker</title>
+<meta name="claude:search" content="A free browser tool that checks a suspicious text message or email for signs of common Australian scams. Paste the message and it highlights risky words and links, explains each one, gives a verdict and lists what to do next. Warm paper background, phone-style message bubble with coloured highlights, large accessible type. Also known as a scam detector or phishing checker.">
+<meta name="description" content="Paste a text or email you're unsure about. Second Look marks the parts that match common Australian scams and tells you what to do next. Runs in your browser; nothing you paste is sent anywhere.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#efe9dc;--card:#fbf8f1;--ink:#1c1a15;--soft:#5d574a;--rule:#d6ccb6;
+  --red:#b3261e;--redbg:#f6d9d3;--amber:#8a5a00;--amberbg:#f5e3b5;--green:#2d6a3e;--greenbg:#d8ead9;
+  --blue:#1f4e8c;--bubble:#e4ddcd;
+  --sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
+  --mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--sans)}
+a{color:var(--blue);text-underline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:40px 0 8px}
+.tag{font:600 16px/1.3 var(--sans);color:var(--soft);margin:0 0 12px}
+h1{font:800 clamp(40px,7vw,76px)/.95 var(--sans);letter-spacing:-.035em;margin:0 0 16px}
+.lede{font-size:19px;max-width:62ch;margin:0;color:var(--soft)}
+.lede strong{color:var(--ink)}
+
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin:32px 0 48px}
+@media(max-width:880px){.tool{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:22px}
+.panel h2{font:800 22px/1.15 var(--sans);margin:0 0 14px;letter-spacing:-.01em}
+label{display:block;font-weight:600;font-size:15px;margin:0 0 6px}
+input[type=text],textarea{width:100%;font:16px/1.5 var(--mono);color:var(--ink);background:#fff;border:1.5px solid var(--rule);border-radius:10px;padding:12px 14px}
+textarea{min-height:190px;resize:vertical}
+input:focus,textarea:focus,button:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.row{margin-bottom:14px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:15px;cursor:pointer}
+.check input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px var(--sans);border-radius:999px;padding:11px 20px;cursor:pointer;border:1.5px solid var(--ink);background:var(--ink);color:var(--card)}
+button.ghost{background:transparent;color:var(--ink)}
+.examples{margin-top:18px;border-top:1px dashed var(--rule);padding-top:14px}
+.examples p{font-size:14px;color:var(--soft);margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{font:600 14px var(--sans);padding:7px 13px;background:var(--bubble);color:var(--ink);border-color:transparent}
+.chips button:hover{border-color:var(--ink)}
+
+.verdict{border-radius:12px;padding:16px 18px;margin-bottom:16px;border:2px solid}
+.verdict.high{background:var(--redbg);border-color:var(--red)}
+.verdict.mid{background:var(--amberbg);border-color:var(--amber)}
+.verdict.low{background:var(--greenbg);border-color:var(--green)}
+.verdict .big{font:800 26px/1.1 var(--sans);margin:0 0 6px;letter-spacing:-.01em}
+.verdict.high .big{color:var(--red)}.verdict.mid .big{color:var(--amber)}.verdict.low .big{color:var(--green)}
+.verdict p{margin:0;font-size:16px}
+.meter{display:flex;gap:4px;margin:10px 0 0}
+.meter span{flex:1;height:8px;border-radius:4px;background:rgba(0,0,0,.1)}
+.meter span.on{background:currentColor}
+.verdict.high .meter{color:var(--red)}.verdict.mid .meter{color:var(--amber)}.verdict.low .meter{color:var(--green)}
+
+.bubble{background:var(--bubble);border-radius:18px 18px 18px 4px;padding:14px 16px;font:16px/1.6 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:6px}
+.from{font:600 13px var(--mono);color:var(--soft);margin:0 0 6px}
+mark{border-radius:3px;padding:0 2px;color:inherit;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+mark.l3{background:var(--redbg);text-decoration-color:var(--red)}
+mark.l2{background:var(--amberbg);text-decoration-color:var(--amber)}
+mark.l1{background:#e6e0d0;text-decoration-color:var(--soft)}
+mark sup{font:600 11px var(--sans);margin-left:2px;color:var(--soft)}
+
+ol.signals{list-style:none;padding:0;margin:16px 0 0;counter-reset:s}
+ol.signals li{display:grid;grid-template-columns:30px 1fr;gap:10px;padding:12px 0;border-top:1px solid var(--rule)}
+ol.signals .n{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:600 13px var(--mono);color:#fff}
+ol.signals .l3 .n{background:var(--red)}ol.signals .l2 .n{background:var(--amber)}ol.signals .l1 .n{background:var(--soft)}
+ol.signals h3{font:600 17px/1.3 var(--sans);margin:2px 0 3px}
+ol.signals p{margin:0;font-size:15px;color:var(--soft)}
+.empty{color:var(--soft);font-size:16px}
+.empty strong{color:var(--ink)}
+
+.next{margin-top:18px;background:var(--ink);color:var(--card);border-radius:12px;padding:16px 18px}
+.next h3{font:800 18px var(--sans);margin:0 0 8px}
+.next ol{margin:0;padding-left:20px;font-size:15px}
+.next li{margin:4px 0}
+.next a{color:#ffd88a}
+
+section.facts{border-top:2px solid var(--ink);padding:32px 0 8px}
+.facts h2,.how h2{font:800 clamp(26px,3.4vw,36px)/1.1 var(--sans);letter-spacing:-.02em;margin:0 0 6px}
+.facts .sub{color:var(--soft);margin:0 0 22px;max-width:70ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border:1px solid var(--rule);border-radius:14px;overflow:hidden;background:var(--card)}
+@media(max-width:880px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stat{padding:18px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat .num{font:600 clamp(28px,3.4vw,40px)/1 var(--mono);letter-spacing:-.02em;margin:0 0 8px}
+.stat p{margin:0;font-size:15px;color:var(--soft)}
+.src{font-size:14px;color:var(--soft);margin:12px 0 0}
+
+section.how{padding:36px 0 20px}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:16px}
+@media(max-width:880px){.cols{grid-template-columns:1fr}}
+.cols h3{font:600 18px var(--sans);margin:0 0 6px}
+.cols p{margin:0;font-size:16px;color:var(--soft)}
+footer{border-top:1px solid var(--rule);padding:22px 0 40px;font-size:14px;color:var(--soft)}
+footer p{margin:0 0 6px;max-width:80ch}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <p class="tag">Second Look, a scam text checker</p>
+  <h1>Got a weird text?<br>Check it before you tap.</h1>
+  <p class="lede">Paste a text or email you're unsure about. Second Look marks the parts that match common Australian scams and tells you what to do next. <strong>It runs in your browser. Nothing you paste leaves your device.</strong></p>
+</header>
+
+<main>
+<div class="tool">
+  <form class="panel" id="form" autocomplete="off">
+    <h2>The message</h2>
+    <div class="row">
+      <label for="sender">Who it says it's from <span style="font-weight:400;color:var(--soft)">(optional)</span></label>
+      <input type="text" id="sender" placeholder="e.g. Linkt, AusPost, +61 412 345 678">
+    </div>
+    <div class="row">
+      <label for="msg">Message text</label>
+      <textarea id="msg" placeholder="Paste the whole message here, links and all."></textarea>
+    </div>
+    <div class="row">
+      <label class="check"><input type="checkbox" id="unverified"> My phone labelled the sender <strong>&nbsp;“Unverified”</strong></label>
+      <p class="hint">Since the SMS Sender ID Register started in 2026, texts that use a business name the sender hasn't registered get this label.</p>
+    </div>
+    <div class="btns">
+      <button type="submit">Check it</button>
+      <button type="button" class="ghost" id="clear">Clear</button>
+    </div>
+    <div class="examples">
+      <p>No message handy? Try one of these made-up examples:</p>
+      <div class="chips" id="chips"></div>
+    </div>
+  </form>
+
+  <section class="panel" id="out" aria-live="polite">
+    <h2>What we found</h2>
+    <p class="empty">Paste a message and press <strong>Check it</strong>. Words that match scam patterns will be marked, with a short reason for each one.</p>
+  </section>
+</div>
+
+<section class="facts" aria-labelledby="facts-h">
+  <h2 id="facts-h">Why build this</h2>
+  <p class="sub">Australians reported losing <strong>$2.18 billion</strong> to scams in 2025, up 7.8% on 2024. Phishing, the “click this link and log in” kind, was the most reported scam type to Scamwatch.</p>
+  <div class="stats">
+    <div class="stat"><p class="num">$2.18b</p><p>lost to scams in 2025, across 274,577 reports with a loss</p></div>
+    <div class="stat"><p class="num">65,361</p><p>phishing reports to Scamwatch, the most of any scam type</p></div>
+    <div class="stat"><p class="num">$837.7m</p><p>lost to investment scams, the costliest type</p></div>
+    <div class="stat"><p class="num">26.5%</p><p>of Scamwatch losses came from people 65+, who are 17.1% of the population</p></div>
+  </div>
+  <p class="src">Source: <a href="https://www.accc.gov.au/media-release/continued-action-critical-to-combat-fraud-as-annual-scam-losses-exceed-2-billion" rel="noopener">ACCC / National Anti-Scam Centre, Targeting Scams 2025</a>, released 30 March 2026.</p>
+</section>
+
+<section class="how" aria-labelledby="how-h">
+  <h2 id="how-h">How it works</h2>
+  <div class="cols">
+    <div><h3>Pattern rules, not a black box</h3><p>About 20 hand-written rules look for the tricks that show up again and again: fake toll and parcel fees, “Hi Mum” new-number texts, changed bank details on an invoice, crypto returns, remote-access apps and jobs paid through WhatsApp.</p></div>
+    <div><h3>Links get a closer look</h3><p>Each link is pulled apart. Link shorteners, cheap domain endings like .top or .xyz, raw IP addresses, and brand names on domains that don't belong to that brand all count against it.</p></div>
+    <div><h3>Built for the people who get hit</h3><p>Large text, high-contrast colours and the Atkinson Hyperlegible typefaces, designed by the Braille Institute for low-vision readers. No accounts, no tracking, no data sent.</p></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p>Second Look can't prove a message is safe. Scammers change their wording all the time, so if anything feels off, contact the organisation using a number or app you find yourself.</p>
+  <p>Made by Benjamin Tan, Sydney, 2026. Not affiliated with the ACCC, Scamwatch or any company named here. <a href="https://github.com/benjibeeptan/scam-text-checker">Source on GitHub</a>.</p>
+</footer>
+</div>
+
+<script>
+// ---------- Reference lists ----------
+const BRANDS = [
+  {name:"myGov", words:/\bmy\s?gov\b/i, domains:["my.gov.au","servicesaustralia.gov.au"], noLinks:true},
+  {name:"the ATO", words:/\b(ATO|australian taxation office|tax office)\b/, domains:["ato.gov.au"], noLinks:true},
+  {name:"Services Australia", words:/\b(centrelink|medicare|services australia)\b/i, domains:["servicesaustralia.gov.au","my.gov.au"], noLinks:true},
+  {name:"Australia Post", words:/\b(aus\s?post|australia post|startrack)\b/i, domains:["auspost.com.au","startrack.com.au"]},
+  {name:"Linkt", words:/\b(linkt|e-?toll|toll road|unpaid toll)s?\b/i, domains:["linkt.com.au"]},
+  {name:"a toll or transport agency", words:/\b(transport for nsw|service nsw|revenue nsw|vicroads|myki|opal)\b/i, domains:["nsw.gov.au","vic.gov.au","transport.vic.gov.au","opal.com.au"]},
+  {name:"CommBank", words:/\b(commbank|commonwealth bank|netbank)\b/i, domains:["commbank.com.au"]},
+  {name:"NAB", words:/\bNAB\b/, domains:["nab.com.au"]},
+  {name:"Westpac", words:/\bwestpac\b/i, domains:["westpac.com.au"]},
+  {name:"ANZ", words:/\bANZ\b/, domains:["anz.com","anz.com.au"]},
+  {name:"Telstra", words:/\btelstra\b/i, domains:["telstra.com.au","telstra.com"]},
+  {name:"Optus", words:/\boptus\b/i, domains:["optus.com.au"]},
+  {name:"PayPal", words:/\bpaypal\b/i, domains:["paypal.com"]},
+  {name:"Netflix", words:/\bnetflix\b/i, domains:["netflix.com"]},
+  {name:"Amazon", words:/\bamazon\b/i, domains:["amazon.com.au","amazon.com"]},
+];
+const BRAND_TOKENS = ["mygov","ato","auspost","linkt","etoll","medicare","centrelink","servicesaustralia","commbank","netbank","westpac","nab","anz","telstra","optus","paypal","netflix","amazon","startrack","myki","opal","servicensw","revenuensw"];
+const SHORTENERS = ["bit.ly","tinyurl.com","t.co","cutt.ly","is.gd","rb.gy","shorturl.at","t.ly","ow.ly","goo.gl","s.id","tiny.cc","rebrand.ly","bl.ink","v.gd","qrco.de"];
+const CHEAP_TLDS = ["top","xyz","icu","vip","cc","live","click","link","shop","buzz","cyou","sbs","cfd","info","online","site","store","life","win","rest","bond","lol","mom","club","work","quest","pw","tk","ml","ga","cf","gq"];
+const ALL_TLDS = "com|au|net|org|info|top|xyz|icu|vip|cc|live|click|link|shop|buzz|cyou|sbs|cfd|online|site|store|life|win|rest|bond|lol|mom|club|work|quest|pw|tk|ml|ga|cf|gq|io|co|ly|me|app|to|id|at|gd|de|uk|us|cn|ru|in";
+
+// ---------- Text rules ----------
+// level: 3 strong, 2 medium, 1 weak. Each pattern's matches get highlighted.
+const RULES = [
+  {id:"family", level:3, title:"“New number” family message",
+   why:"Texts that start with “Hi Mum” or “Hi Dad” from an unknown number, saying the phone broke, are a known scam. Call your family member on the number you already have.",
+   re:/\b(new|my new)\s+(phone\s+)?number\b|\b(lost|broke|dropped|smashed)\s+my\s+phone\b|\bphone\s+(is\s+)?(broken|smashed)\b|\bsave\s+this\s+(new\s+)?number\b/gi},
+  {id:"himum", level:1, title:"Opens with “Hi Mum” or “Hi Dad”",
+   why:"Fine if it's from your kid's saved number. From an unknown number, call them on the number you already have before doing anything.",
+   re:/\b(hi|hey|hello)\s+(mum|mom|dad|mummy|daddy|nan|grandma)\b/gi},
+  {id:"bankchange", level:3, title:"Asks you to pay into new bank details",
+   why:"“Our bank details have changed” is how payment redirection scams work. Australians lost $166.8m to them in 2025. Check by calling the business on a number you already had.",
+   re:/\b(new|updated|changed|change of|different)\s+(bank(ing)?|account|payment)\s+(details|account|information|info)\b|\b(bank|account)\s+details\s+(have\s+)?(changed|been\s+updated)\b|\bnew\s+(BSB|account number)\b/gi},
+  {id:"investment", level:3, title:"Promises investment returns",
+   why:"Guaranteed or very high returns, crypto trading platforms and “AI trading bots” are the costliest scam type in Australia: $837.7m lost in 2025.",
+   re:/\bguaranteed\s+(returns?|profits?|income)\b|\b(crypto|bitcoin|btc|usdt|ethereum|forex)\b|\btrading\s+(platform|bot|signals?|account)\b|\b(double|triple)\s+your\s+(money|investment)\b|\b\d{1,3}\s?%\s+(returns?|profit|per\s+(day|week|month))\b|\bpassive\s+income\b|\brisk[-\s]?free\b/gi},
+  {id:"remote", level:3, title:"Asks you to install a remote access app",
+   why:"Apps like AnyDesk and TeamViewer let a stranger control your phone or computer. Banks, telcos and the government won't ask you to install one.",
+   re:/\b(anydesk|teamviewer|quick\s?support|ultraviewer|rustdesk|supremo|screen\s?share|remote\s+access|remote\s+desktop)\b/gi},
+  {id:"giftcard", level:3, title:"Wants payment in gift cards or crypto",
+   why:"Real businesses and government agencies don't take payment in gift cards, crypto or through a Bitcoin ATM.",
+   re:/\b(gift\s?cards?|itunes\s+cards?|apple\s+cards?|google\s+play\s+cards?|steam\s+cards?|vouchers?\s+code|bitcoin\s+atm|crypto\s+atm)\b/gi},
+  {id:"creds", level:3, title:"Asks for passwords, PINs or codes",
+   why:"No real organisation will ask you to send your password, PIN, card number or a one-time code by text, email or over the phone.",
+   re:/\b(verify|confirm|update|re-?enter|validate)\s+(your\s+)?(account|identity|details|information|card|payment\s+details|login)\b|\b(send|reply\s+with|give\s+us|provide)\s+(us\s+)?(your\s+)?(password|pin|code|one[-\s]time\s+code|otp|card\s+(number|details))\b|\bcard\s+details\b|\bsecurity\s+questions?\b/gi},
+  {id:"moneyask", level:2, title:"Asks you to send or transfer money",
+   why:"A request to move money is where most scams end up. Check who is really asking, on a number or channel you already trust.",
+   re:/\b(can|could)\s+you\s+(please\s+)?(help\s+me\s+out|pay|transfer|send|lend|cover)\b|\b(pay|transfer|send)\s+(the\s+)?(invoice|bill|money|funds|deposit)\b|\bpay\s+a\s+bill\b|\bneed\s+(to\s+pay|money|cash)\b/gi},
+  {id:"suspend", level:2, title:"Threatens to lock or cancel something",
+   why:"Scams try to scare you into acting before you think: a suspended account, a cancelled licence, a fine about to double.",
+   re:/\b(suspend(ed)?|lock(ed)?|block(ed)?|deactivat(ed|e)|disabled|cancell?ed|frozen|restricted)\b(?=[^.]{0,40}\b(account|card|licen[cs]e|access|service|payment)\b)|\b(account|card|licen[cs]e|access|service)\b[^.]{0,30}\b(suspended|locked|blocked|deactivated|disabled|cancell?ed|frozen|restricted)\b|\b(legal\s+action|arrest|warrant|police|court|penalt(y|ies)|debt\s+collect(ion|or))\b/gi},
+  {id:"urgent", level:2, title:"Rushes you",
+   why:"Short deadlines are there to stop you checking. A real bill or parcel will still be there tomorrow.",
+   re:/\b(urgent(ly)?|immediately|right\s+away|asap|final\s+(notice|reminder|warning)|last\s+(chance|notice|reminder)|act\s+now|today\s+only|expires?\s+(today|tonight|soon)|within\s+\d+\s*(hours?|hrs?|h|days?|minutes?|mins?)|in\s+the\s+next\s+\d+\s*(hours?|hrs?|minutes?))\b/gi},
+  {id:"fee", level:2, title:"Asks for a small payment or says you owe money",
+   why:"Small “redelivery fees”, “unpaid tolls” and “outstanding fines” are common hooks. The real goal is your card details.",
+   re:/\b(unpaid|outstanding|overdue|owing)\s+(toll|tolls|fee|fees|fine|fines|balance|amount|invoice|bill|tax|debt)\b|\b(redelivery|re-delivery|delivery|customs|shipping|admin|processing|release)\s+fee\b|\bpay\s+(the\s+)?(fee|balance|amount|now)\b|\$\s?\d{1,2}\.\d{2}\b/gi},
+  {id:"parcel", level:2, title:"Parcel couldn't be delivered",
+   why:"Fake delivery texts are one of the most common scam texts. Track parcels in the courier's own app or website.",
+   re:/\b(parcel|package|delivery|shipment)\b[^.]{0,40}\b(on\s+hold|held|failed|unsuccessful|could\s?n[o']t\s+be\s+delivered|was\s+not\s+delivered|returned|pending|suspended)\b|\b(incomplete|incorrect|wrong)\s+(address|delivery\s+address)\b|\bupdate\s+(your\s+)?(delivery\s+)?address\b/gi},
+  {id:"prize", level:2, title:"Offers a prize, refund or reward",
+   why:"Surprise refunds, prizes and rewards you didn't apply for are bait to get your bank or card details.",
+   re:/\b(congratulations|congrats|you('ve| have)\s+(won|been\s+selected|been\s+chosen)|winner|claim\s+(your|now)|unclaimed|tax\s+refund|refund\s+(is\s+)?(pending|available|of)|rebate\s+(is\s+)?(pending|available)|reward\s+points?|free\s+gift|cash\s?back)\b/gi},
+  {id:"job", level:2, title:"Easy money job offer",
+   why:"Job scams offer high pay for simple online “tasks”, then ask you to pay in to unlock your earnings. Real recruiters don't hire over WhatsApp.",
+   re:/\b(earn|make)\s+\$?\d[\d,]*\s*(-|to)?\s*\$?\d*[\d,]*\s*(per|a|\/)\s*(day|hour|hr|week)\b|\b(part[-\s]?time|work\s+from\s+home|remote)\s+(job|work|position|role|opportunity)\b|\b(simple|easy)\s+(tasks?|online\s+tasks?|job)\b|\b(recruiter|hr\s+department|headhunter)\b|\b(rate|review|like)\s+(products|apps|videos|hotels)\b/gi},
+  {id:"chatapp", level:2, title:"Moves you to WhatsApp or Telegram",
+   why:"Asking you to switch to WhatsApp, Telegram or Signal takes the chat somewhere harder to trace and report.",
+   re:/\b(whats\s?app|telegram|signal\s+app|wechat|wa\.me|t\.me)\b/gi},
+  {id:"tap", level:1, title:"Tells you to tap a link",
+   why:"Most phishing just needs you to tap. Go to the organisation's app or type its web address yourself instead.",
+   re:/\b(click|tap|visit|follow|open)\s+(here|the\s+link|this\s+link|below|link)\b|\b(log|sign)\s?in\s+(here|now|below)\b/gi},
+  {id:"generic", level:1, title:"Doesn't use your name",
+   why:"“Dear customer” style greetings mean the sender may not know who you are.",
+   re:/\b(dear\s+(customer|client|user|member|valued\s+customer|account\s+holder|sir\/madam|sir|madam)|valued\s+customer)\b/gi},
+  {id:"callback", level:1, title:"Gives you a number to call",
+   why:"Scammers put their own number in the message. Look up the organisation's number yourself.",
+   re:/\b(call|ring|contact)\s+(us\s+)?(on|at|now)?\s*\+?\(?\d[\d\s()-]{7,}\d\b/gi},
+];
+
+// ---------- Link analysis ----------
+const URL_RE = new RegExp(String.raw`\b((?:https?:\/\/)?(?:www\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+(?:${ALL_TLDS})\b(?:[:\/?#][^\s<>"')\]]*)?|https?:\/\/\d{1,3}(?:\.\d{1,3}){3}(?:[:\/][^\s]*)?)`, "gi");
+
+function hostOf(u){
+  let s = u.replace(/^https?:\/\//i,"").replace(/^www\./i,"");
+  return s.split(/[\/:?#]/)[0].toLowerCase().replace(/\.$/,"");
+}
+function endsWithDomain(host, d){ return host === d || host.endsWith("." + d); }
+function isOfficial(host){
+  return BRANDS.some(b => b.domains.some(d => endsWithDomain(host, d))) || host.endsWith(".gov.au");
+}
+
+function analyseLinks(text, brandsFound){
+  const out = [];
+  const links = [...text.matchAll(URL_RE)].map(m => ({raw:m[0].replace(/[.,;!?]+$/,""), index:m.index}));
+  // skip things like "e.g" or decimals that slipped through
+  const real = links.filter(l => /[a-z]/i.test(hostOf(l.raw)) && hostOf(l.raw).includes("."));
+  for (const l of real){
+    const host = hostOf(l.raw);
+    const tld = host.split(".").pop();
+    const parts = host.split(/[.-]/);
+    const reasons = [];
+    let level = 1;
+    const ranges = [[l.index, l.index + l.raw.length]];
+    if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)){ reasons.push("it goes to a raw IP address, not a named website"); level = 3; }
+    if (SHORTENERS.some(s => endsWithDomain(host, s))){ reasons.push(`${host} is a link shortener, which hides where the link really goes`); level = Math.max(level, 2); }
+    if (CHEAP_TLDS.includes(tld)){ reasons.push(`it ends in .${tld}, a cheap domain ending scammers use a lot`); level = Math.max(level, 2); }
+    const brandTok = BRAND_TOKENS.find(t => parts.includes(t) || (t.length > 4 && host.includes(t)));
+    if (brandTok && !isOfficial(host)){ reasons.push(`it has “${brandTok}” in the address, but ${host} isn't that organisation's website`); level = 3; }
+    if (/gov/.test(host) && !host.endsWith(".gov.au") && !host.endsWith(".gov")){ reasons.push(`it looks like a government address, but real Australian government sites end in .gov.au`); level = 3; }
+    if (host.split(".").length >= 5){ reasons.push("the address has a long chain of sub-domains, a common disguise"); level = Math.max(level, 2); }
+    for (const b of brandsFound){
+      if (!b.domains.some(d => endsWithDomain(host, d))){
+        reasons.push(`the message says it's from ${b.name}, but the link goes to ${host}`); level = 3; break;
+      }
+    }
+    if (!reasons.length) reasons.push(`check that ${host} is really who you think it is before opening it`);
+    out.push({id:"link-"+host, level, title: level === 1 ? `Contains a link to ${host}` : `Suspicious link: ${host}`,
+      why: "Flagged because " + joinReasons(reasons) + ".", ranges});
+  }
+  return {signals: out, count: real.length};
+}
+function joinReasons(r){
+  if (r.length === 1) return r[0];
+  return r.slice(0,-1).join(", ") + ", and " + r[r.length-1];
+}
+
+// ---------- Main check ----------
+function check(text, sender, unverified){
+  const signals = [];
+  const blob = (sender ? sender + "\n" : "") + text;
+  const brandsFound = BRANDS.filter(b => { b.words.lastIndex = 0; return b.words.test(blob); });
+
+  for (const r of RULES){
+    r.re.lastIndex = 0;
+    const ms = [...text.matchAll(r.re)];
+    if (!ms.length) continue;
+    signals.push({id:r.id, level:r.level, title:r.title, why:r.why, ranges: ms.map(m => [m.index, m.index + m[0].length])});
+  }
+  // Codes: "never share this code" is how real one-time codes look.
+  const credIdx = signals.findIndex(s => s.id === "creds");
+  if (credIdx > -1 && /\b(never|don'?t|do\s+not)\s+share\b/i.test(text)){
+    signals[credIdx].level = 1;
+    signals[credIdx].title = "Mentions a code, but tells you not to share it";
+    signals[credIdx].why = "Real one-time codes usually say “never share this code”. That's a good sign, as long as you didn't just get a call asking you to read it out.";
+  }
+
+  const links = analyseLinks(text, brandsFound);
+  signals.push(...links.signals);
+
+  const govs = brandsFound.filter(b => b.noLinks).map(b => b.name);
+  if (govs.length && links.count){
+    const who = govs.length === 1 ? govs[0] : govs.slice(0,-1).join(", ") + " and " + govs[govs.length-1];
+    signals.push({id:"nolinks", level:3, title:`Government agencies don't text login links`,
+      why:`The message mentions ${who}. The ATO and myGov have said they won't send you a text or email with a link to log in or claim money. Use the myGov app, or type my.gov.au yourself.`, ranges:[]});
+  }
+  if (signals.some(x => x.id === "job") && signals.some(x => x.id === "chatapp")){
+    signals.push({id:"jobchat", level:3, title:"Job offer that moves to a chat app",
+      why:"High pay for simple tasks plus a WhatsApp or Telegram contact is the standard pattern for task-based job scams.", ranges:[]});
+  }
+
+  const s = (sender||"").replace(/\s/g,"");
+  if (brandsFound.length && /^(\+?61|0)4\d{8}$/.test(s)){
+    signals.push({id:"mobile", level:2, title:"Sent from a personal mobile number",
+      why:`It claims to be ${brandsFound[0].name}, but came from an ordinary 04 mobile number. Big organisations usually text from their name or a short number.`, ranges:[]});
+  }
+  if (unverified){
+    signals.push({id:"unverified", level: brandsFound.length ? 3 : 2, title:"Your phone marked it “Unverified”",
+      why: brandsFound.length
+        ? `Since the SMS Sender ID Register began, Australian telcos label texts from unregistered business names as “Unverified”. A message claiming to be ${brandsFound[0].name} with that label deserves real suspicion.`
+        : "Australian telcos now label texts from unregistered business names as “Unverified”. It may be a small business that hasn't registered yet, or someone pretending to be one.",
+      ranges:[]});
+  }
+
+  const score = signals.reduce((a, x) => a + ({1:1, 2:2, 3:4})[x.level], 0);
+  const strong = signals.filter(x => x.level === 3).length;
+  let verdict = "low";
+  if (strong >= 2 || score >= 6) verdict = "high";
+  else if (strong === 1 || score >= 3) verdict = "mid";
+  signals.sort((a,b) => b.level - a.level);
+  return {signals, verdict, score, brandsFound};
+}
+
+// ---------- Rendering ----------
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function highlight(text, signals){
+  const marks = [];
+  signals.forEach((s, i) => s.ranges.forEach(([a,b]) => marks.push({a, b, level:s.level, n:i+1})));
+  // Higher level wins overlaps, then earlier start.
+  marks.sort((x,y) => y.level - x.level || x.a - y.a);
+  const taken = [];
+  const keep = [];
+  for (const m of marks){
+    if (taken.some(([a,b]) => m.a < b && m.b > a)) continue;
+    taken.push([m.a, m.b]); keep.push(m);
+  }
+  keep.sort((x,y) => x.a - y.a);
+  let html = "", pos = 0;
+  for (const m of keep){
+    html += esc(text.slice(pos, m.a));
+    html += `<mark class="l${m.level}">${esc(text.slice(m.a, m.b))}<sup>${m.n}</sup></mark>`;
+    pos = m.b;
+  }
+  return html + esc(text.slice(pos));
+}
+
+const VERDICTS = {
+  high:{big:"This looks like a scam", text:"Several things in this message match known scams. Don't tap the link, reply or call any number in it.", bars:3},
+  mid:{big:"Be careful with this one", text:"Some parts match common scam tricks. Check with the organisation directly before you do anything it asks.", bars:2},
+  low:{big:"Nothing obvious found", text:"That doesn't make it safe. If it asks for money or personal details, check with the sender another way first.", bars:1},
+};
+
+function render(res, text, sender){
+  const v = VERDICTS[res.verdict];
+  const out = document.getElementById("out");
+  const list = res.signals.map((s,i) => `<li class="l${s.level}"><span class="n">${i+1}</span><div><h3>${esc(s.title)}</h3><p>${esc(s.why)}</p></div></li>`).join("");
+  out.innerHTML = `
+    <h2>What we found</h2>
+    <div class="verdict ${res.verdict}">
+      <p class="big">${v.big}</p>
+      <p>${v.text}</p>
+      <div class="meter" aria-hidden="true">${[1,2,3].map(n => `<span class="${n <= v.bars ? "on" : ""}"></span>`).join("")}</div>
+    </div>
+    ${sender ? `<p class="from">From: ${esc(sender)}</p>` : ""}
+    <div class="bubble">${highlight(text, res.signals)}</div>
+    ${res.signals.length ? `<ol class="signals">${list}</ol>` : `<p class="empty" style="margin-top:14px">None of the ${RULES.length} rules matched.</p>`}
+    <div class="next">
+      <h3>What to do now</h3>
+      <ol>
+        <li>Don't tap links or call numbers in the message. Use the organisation's own app, or a number from their official website or your card.</li>
+        <li>Telstra customers can forward scam texts to <strong>7226</strong>. Then delete the message.</li>
+        <li>Report it at <a href="https://www.scamwatch.gov.au/report-a-scam" rel="noopener">scamwatch.gov.au</a>. Reports help the National Anti-Scam Centre take sites down.</li>
+        <li>Already paid or shared details? Call your bank straight away, then contact <a href="https://www.idcare.org" rel="noopener">IDCARE</a> for free help.</li>
+      </ol>
+    </div>`;
+  out.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"});
+}
+
+// ---------- Examples (all made up) ----------
+const EXAMPLES = [
+  {label:"Unpaid toll", sender:"Linkt", unverified:true,
+   text:"Linkt: You have an unpaid toll of $3.95. Pay within 24 hours to avoid a late fee of $180. https://linkt-au-payment.top/pay"},
+  {label:"Parcel on hold", sender:"+61 451 203 887", unverified:false,
+   text:"AusPost: Your parcel is on hold due to an incomplete address. Update your delivery address and pay the $1.99 redelivery fee: bit.ly/3auPx9k"},
+  {label:"Hi Mum", sender:"+61 478 552 019", unverified:false,
+   text:"Hi Mum, this is my new number, I dropped my phone in the toilet 🙈 can you save it? I need to pay a bill today but my banking app isn't working on the new phone, can you help me out xx"},
+  {label:"ATO refund", sender:"ATO", unverified:true,
+   text:"Dear customer, the Australian Taxation Office has a tax refund of $812.40 pending. Click here to claim via myGov: https://mygov-refund-au.com/login"},
+  {label:"Invoice bank change", sender:"accounts@buildpro-supplies.com", unverified:false,
+   text:"Hi, please note our bank details have changed due to an audit. Please pay invoice #4471 to the new BSB 062-000 and account 1234 5678 today, and let me know once done."},
+  {label:"Job offer", sender:"+61 432 118 640", unverified:false,
+   text:"Hello! I'm a recruiter from a digital marketing agency. We have a part-time remote job: simple online tasks, earn $300-$800 per day. Contact our HR on WhatsApp: wa.me/61400000000"},
+  {label:"Real-looking bank code", sender:"CommBank", unverified:false,
+   text:"Your NetBank code is 482913. Never share this code with anyone, including CommBank staff."},
+];
+
+const $ = id => document.getElementById(id);
+const chips = $("chips");
+EXAMPLES.forEach(ex => {
+  const b = document.createElement("button");
+  b.type = "button"; b.textContent = ex.label;
+  b.onclick = () => { $("msg").value = ex.text; $("sender").value = ex.sender; $("unverified").checked = ex.unverified; run(); };
+  chips.appendChild(b);
+});
+function run(){
+  const text = $("msg").value.trim();
+  if (!text){ $("msg").focus(); return; }
+  const sender = $("sender").value.trim();
+  render(check(text, sender, $("unverified").checked), text, sender);
+}
+$("form").addEventListener("submit", e => { e.preventDefault(); run(); });
+$("clear").onclick = () => { $("msg").value = ""; $("sender").value = ""; $("unverified").checked = false; $("out").innerHTML = '<h2>What we found</h2><p class="empty">Paste a message and press <strong>Check it</strong>. Words that match scam patterns will be marked, with a short reason for each one.</p>'; $("msg").focus(); };
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
