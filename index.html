@@ -167,19 +167,19 @@
  ]
 }
 </script>
-<meta name="theme-color" content="#1c1a15">
+<meta name="theme-color" content="#2232d6">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,700..900&family=Atkinson+Hyperlegible+Mono:wght@400;600&family=Atkinson+Hyperlegible+Next:wght@400;600;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <script>try{const z=localStorage.getItem("sl-size");if(z)document.documentElement.dataset.size=z}catch(e){}</script>
 <style>
 :root{
-  --bg:#efe9dc;--card:#fbf8f1;--ink:#1c1a15;--soft:#433e33;--rule:#c9bda2;
+  --bg:#fdfdfb;--card:#ffffff;--ink:#0b0d1f;--soft:#3a3e55;--rule:#c4c7d8;
   --red:#a61f17;--redbg:#f8d7d0;--amber:#7a4f00;--amberbg:#f6e2ad;--green:#21562f;--greenbg:#d5e9d6;
-  --blue:#173f78;--bubble:#e2dac8;
+  --blue:#2232d6;--bubble:#eceef6;--head:"Anybody",system-ui,sans-serif;
   --sans:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,sans-serif;
   --mono:"Atkinson Hyperlegible Mono",ui-monospace,Menlo,Consolas,monospace;
 }
@@ -191,38 +191,40 @@ body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.6 var(--sans);ov
 a{color:var(--blue);text-underline-offset:3px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 
-.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:16px 0 0}
-.name{font:800 1rem var(--sans);display:flex;align-items:center;gap:10px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;background:var(--biro);color:#fff;box-shadow:0 0 0 100vmax var(--biro);clip-path:inset(0 -100vmax)}
+.top .sizes{color:#fff}
+.top :focus-visible{outline-color:var(--mark)}
+.name{font:800 1.1rem var(--head);font-variation-settings:"wdth" 120;display:flex;align-items:center;gap:10px}
 .name img{width:40px;height:40px;border-radius:9px}
 .sizes{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--soft)}
-.sizes button{min-width:48px;min-height:48px;padding:0 10px;border-radius:10px;background:var(--card);color:var(--ink);border:2px solid var(--rule);font-weight:800}
-.sizes button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--card)}
+.sizes button{min-width:48px;min-height:48px;padding:0 10px;border-radius:10px;background:var(--card);color:var(--ink);border:2px solid #fff;font-weight:800}
+.sizes button[aria-pressed=true]{border-color:var(--mark);background:var(--mark);color:var(--on-mark)}
 .sizes .s1{font-size:.8rem}.sizes .s2{font-size:1rem}.sizes .s3{font-size:1.2rem}
 
 header{padding:22px 0 4px}
-h1{font:800 clamp(2rem,6vw,3.4rem)/1.02 var(--sans);letter-spacing:-.03em;margin:0 0 12px}
+h1{font:900 clamp(2rem,6vw,3.6rem)/1.02 var(--head);margin:0 0 12px}
 .lede{font-size:1.05rem;max-width:60ch;margin:0}
 .lede strong{font-weight:800}
 
 .tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin:24px 0 40px;align-items:start}
 @media(max-width:900px){.tool{grid-template-columns:1fr}}
-.panel{background:var(--card);border:2px solid var(--rule);border-radius:16px;padding:clamp(16px,2.5vw,26px)}
-.panel h2{font:800 1.25rem/1.2 var(--sans);margin:0 0 14px}
+.panel{background:var(--card);border:2px solid var(--ink);border-radius:18px 8px 20px 10px;padding:clamp(16px,2.5vw,26px)}
+.panel h2{font:800 1.3rem/1.2 var(--head);margin:0 0 14px}
 
 .steps{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}
 .steps li{display:flex;gap:12px;align-items:center;font-size:1rem}
-.steps b{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-size:.9rem}
+.steps b{flex:none;width:2rem;height:2rem;border-radius:50%;background:var(--mark);color:var(--on-mark);display:grid;place-items:center;font-size:.9rem;border:2px solid var(--ink)}
 
 label{display:block;font-weight:600;margin:0 0 6px}
-input[type=text],textarea{width:100%;font:1rem/1.5 var(--mono);color:var(--ink);background:#fff;border:2px solid #9d927a;border-radius:12px;padding:14px}
+input[type=text],textarea{width:100%;font:1rem/1.5 var(--mono);color:var(--ink);background:#fff;border:2px solid #8a8ea6;border-radius:12px;padding:14px}
 textarea{min-height:9.5rem;resize:vertical}
 input:focus,textarea:focus,button:focus-visible,summary:focus-visible,a:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
 .row{margin-bottom:16px}
-button{font:800 1rem var(--sans);border-radius:14px;min-height:60px;padding:0 24px;cursor:pointer;border:2px solid var(--ink);background:var(--ink);color:var(--card)}
-button.ghost{background:var(--card);color:var(--ink)}
+button{font:800 1rem var(--sans);border-radius:14px;min-height:60px;padding:0 24px;cursor:pointer;border:2px solid var(--biro);background:var(--biro);color:#fff}
+button.ghost{background:var(--card);color:var(--ink);border-color:var(--ink)}
 .big-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
 .big-btns button{width:100%;font-size:1.1rem}
-#paste{background:var(--card);color:var(--ink)}
+#paste{background:var(--card);color:var(--ink);border-color:var(--ink)}
 .note{font-size:.85rem;color:var(--soft);margin:-4px 0 12px;min-height:1.2em}
 details{border-top:2px dashed var(--rule);padding-top:12px;margin-top:12px}
 summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px}
@@ -233,7 +235,7 @@ details[open] summary::before{content:"−"}
 .check input{width:28px;height:28px;margin:2px 0 0;accent-color:var(--ink);flex:none}
 .hint{font-size:.85rem;color:var(--soft);margin:6px 0 0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chips button{font:600 .9rem var(--sans);min-height:48px;padding:0 16px;background:var(--bubble);color:var(--ink);border-color:transparent}
+.chips button{font:600 .9rem var(--sans);min-height:48px;padding:0 16px;background:var(--bubble);color:var(--ink);border-color:var(--rule)}
 
 .verdict{border-radius:14px;padding:18px 20px;margin-bottom:16px;border:3px solid}
 .verdict.high{background:var(--redbg);border-color:var(--red)}
@@ -250,7 +252,7 @@ details[open] summary::before{content:"−"}
 mark{border-radius:4px;padding:0 3px;color:inherit;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
 mark.l3{background:var(--redbg);text-decoration-color:var(--red)}
 mark.l2{background:var(--amberbg);text-decoration-color:var(--amber)}
-mark.l1{background:#e0d8c4;text-decoration-color:var(--soft)}
+mark.l1{background:#ffd0ec;text-decoration-color:var(--soft)}
 mark sup{font:800 .65rem var(--sans);margin-left:2px}
 
 ol.signals{list-style:none;padding:0;margin:14px 0 0}
@@ -302,6 +304,13 @@ footer{border-top:2px solid var(--rule);padding:22px 0 40px;font-size:.8rem;colo
 footer p{margin:0 0 8px;max-width:80ch}
 @media(max-width:520px){.big-btns{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* biro and highlighter */
+:root{--biro:#2232d6;--mark:#ff86cf;--on-mark:#0b0d1f;--hand:"Nanum Pen Script","Comic Sans MS",cursive}
+.hl{background:linear-gradient(100deg,transparent 0 .3em,var(--mark) .4em calc(100% - .4em),transparent calc(100% - .3em)) no-repeat 0 62%/100% 80%;margin:0 -.25em;padding:0 .25em;border-radius:.4em .2em .5em .25em;-webkit-box-decoration-break:clone;box-decoration-break:clone;color:var(--on-mark);animation:hlsweep 1s cubic-bezier(.6,.1,.2,1) .5s both}
+@keyframes hlsweep{from{background-size:0% 80%}}
+.scrib{font:1.6rem/1.05 var(--hand);color:var(--biro);display:inline-block;transform:rotate(-2deg);margin:10px 0 0}
+@media (prefers-reduced-motion:reduce){.hl{animation:none}}
 </style>
 </head>
 <body>
@@ -317,8 +326,9 @@ footer p{margin:0 0 8px;max-width:80ch}
 </div>
 
 <header>
-  <h1>Got a text you're not sure about?</h1>
+  <h1>Got a text you're <span class="hl">not sure about?</span></h1>
   <p class="lede">Check it here before you tap a link, reply or pay anything. <strong>It's free, and nothing you paste leaves your phone or computer.</strong></p>
+  <p class="scrib" aria-hidden="true">send this to Mum and Dad too</p>
 </header>
 
 <main>
